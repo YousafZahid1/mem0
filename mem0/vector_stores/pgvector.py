@@ -242,8 +242,12 @@ class PGVector(VectorStoreBase):
 
         if filters:
             for k, v in filters.items():
-                filter_conditions.append("payload->>%s = %s")
-                filter_params.extend([k, str(v)])
+                if k == "linked_memory_ids":
+                    filter_conditions.append("payload @> %s")
+                    filter_params.append(json.dumps({"linked_memory_ids": v}))
+                else:
+                    filter_conditions.append("payload->>%s = %s")
+                    filter_params.extend([k, str(v)])
 
         filter_clause = sql.SQL("WHERE " + " AND ".join(filter_conditions)) if filter_conditions else sql.SQL("")
 
