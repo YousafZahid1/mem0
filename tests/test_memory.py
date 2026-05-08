@@ -31,6 +31,28 @@ def memory_client():
         yield client
 
 
+@patch('mem0.utils.factory.VectorStoreFactory.create')
+@patch('mem0.memory.storage.SQLiteManager')
+def test_remove_memory_from_entity_store_uses_jsonb_query(mock_sqlite, mock_vector_factory):
+    """Test that _remove_memory_from_entity_store uses a targeted jsonb query."""
+    mock_vector_store = MagicMock()
+    mock_vector_store.list.return_value = []
+    mock_entity_store = mock_vector_store
+    mock_vector_factory.return_value = mock_vector_store
+    mock_sqlite.return_value = MagicMock()
+
+    from mem0.memory.main import Memory
+    memory = Memory(MemoryConfig())
+    memory._entity_store = mock_entity_store
+    mock_embedder = MagicMock()
+    mock_embedder.embed.return_value = [0.1, 0.2, 0.3]
+    memory.embedding_model = mock_embedder
+
+    memory._remove_memory_from_entity_store("mem1", {})
+
+    expected_filters = {"linked_memory_ids": "mem1"}
+    mock_entity_store.list.assert_called_once_with(filters=expected_filters, top_k=10000)
+
 def test_create_memory(memory_client):
     data = "Name is John Doe."
     result = memory_client.add([{"role": "user", "content": data}], user_id="test_user")
