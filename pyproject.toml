@@ -153,3 +153,13 @@ known-first-party = ["mem0", "mem0_cli"]
 [tool.isort]
 profile = "black"
 known_first_party = ["mem0", "mem0_cli"]
+
+
+# --- Gray full-file fallback: blocks that could not be matched ---
+[tool.pytest.ini_options]
+addopts = [
+    "--cov=mem0",
+    "--cov-report=term-missing",
+    "--cov-report=xml",
+    "--cov-config=pyproject.toml"
+]
